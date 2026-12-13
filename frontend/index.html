@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Pulse Client Portal — by Revive Capital™</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F1E35'/%3E%3Cpolyline points='9,34 19,34 24,18 30,50 35,22 40,42 45,34 55,34' fill='none' stroke='%234A9FE8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='34' r='4.5' fill='%234A9FE8'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B2A4A;--navy2:#243357;--navy3:#0F1E35;
+  --blue:#1A5FA8;--mist:#EEF4FC;--mist2:#DCEAFB;
+  --paper:#F7F8FA;--white:#fff;--bdr:#E1E6ED;
+  --gray:#6B7686;--gray2:#9AA5B3;
+  --grn:#1A7A4A;--gbg:#EAF6EF;
+  --red:#D94040;--rbg:#FDEDED;
+  --amber:#B0680C;--abg:#FBF1E3;
+  --display:'Fraunces',serif;--body:'Inter',system-ui,sans-serif;
+}
+html,body{font-family:var(--body);background:var(--paper);color:var(--navy);min-height:100%;line-height:1.5}
+
+/* ===== TOP BAR ===== */
+.topbar{background:var(--navy3);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+/* Pulse brand lockup — matches Pulse CRM (mypulsecrm.com) */
+.pulse-lockup{display:flex;flex-direction:column;justify-content:center;line-height:1}
+.pulse-mark{display:flex;align-items:center;gap:9px}
+.pulse-word{font-family:var(--body);font-weight:900;font-size:24px;letter-spacing:-1px;color:#fff}
+.pulse-pill{display:flex;align-items:center;background:rgba(26,95,168,.3);border:1px solid rgba(74,159,232,.45);border-radius:11px;padding:3px 8px 3px 5px}
+.pulse-pill svg{display:block}
+.pulse-ecg{stroke:#4A9FE8;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;animation:ecg 1.8s ease-in-out infinite}
+.pulse-dot{fill:#4A9FE8;animation:dg 1.8s ease-in-out infinite}
+@keyframes ecg{0%{stroke-dashoffset:90}45%,100%{stroke-dashoffset:0}}
+@keyframes dg{0%,40%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
+.pulse-by{font-size:8.5px;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.brand-divider{width:1px;height:26px;background:rgba(255,255,255,.16)}
+.brand-sub{font-size:11px;font-weight:600;color:rgba(255,255,255,.72);letter-spacing:2px;text-transform:uppercase}
+.topnav{display:flex;align-items:center;gap:16px}
+.topnav .signout{border:1px solid rgba(255,255,255,.18);padding:7px 14px;border-radius:7px;font-size:12px;color:rgba(255,255,255,.75);background:transparent;cursor:pointer;font-family:inherit;display:none}
+
+/* ===== AUTH SCREEN ===== */
+.auth-wrap{max-width:400px;margin:60px auto;padding:0 20px}
+.auth-card{background:var(--white);border:1px solid var(--bdr);border-radius:16px;padding:32px 30px;box-shadow:0 2px 20px rgba(27,42,74,.06)}
+.auth-card h1{font-family:var(--display);font-weight:500;font-size:24px;margin-bottom:4px}
+.auth-card p.sub{font-size:12.5px;color:var(--gray);margin-bottom:22px}
+.auth-tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--bdr)}
+.auth-tab{flex:1;text-align:center;padding:10px 0;font-size:12.5px;font-weight:700;color:var(--gray2);cursor:pointer;border-bottom:2px solid transparent}
+.auth-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--gray2);margin-bottom:5px}
+.field input{width:100%;padding:10px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:13.5px;font-family:inherit;color:var(--navy)}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--mist)}
+.auth-btn{width:100%;padding:11px 0;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px}
+.auth-btn:hover{background:var(--navy2)}
+.auth-btn:disabled{opacity:.6;cursor:default}
+.auth-msg{font-size:12px;margin-top:12px;padding:10px 12px;border-radius:8px;display:none}
+.auth-msg.error{display:block;background:var(--rbg);color:var(--red)}
+.auth-msg.ok{display:block;background:var(--gbg);color:var(--grn)}
+.auth-form{display:none}
+.auth-form.active{display:block}
+
+/* ===== SHELL ===== */
+.shell{max-width:1020px;margin:0 auto;padding:36px 28px 80px;display:none}
+.shell.active{display:block}
+
+.center-state{max-width:500px;margin:80px auto;text-align:center;color:var(--gray);font-size:13px}
+
+/* ===== GREETING ===== */
+.greeting{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:20px;flex-wrap:wrap}
+.greeting h1{font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.3px;color:var(--navy)}
+.greeting p{font-size:13.5px;color:var(--gray);margin-top:4px}
+.loan-chip{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--bdr);border-radius:30px;padding:8px 16px 8px 8px;box-shadow:0 1px 3px rgba(27,42,74,.05)}
+.loan-chip .num{background:var(--mist);color:var(--blue);font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px}
+.loan-chip .addr{font-size:12.5px;font-weight:600;color:var(--navy)}
+
+/* ===== JOURNEY CARD ===== */
+.journey-card{background:var(--white);border:1px solid var(--bdr);border-radius:16px;padding:30px 32px 26px;box-shadow:0 2px 20px rgba(27,42,74,.06);margin-bottom:22px}
+.journey-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;flex-wrap:wrap;gap:14px}
+.journey-label{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--gray2)}
+.journey-stage{font-family:var(--display);font-size:24px;font-weight:500;color:var(--navy);margin-top:3px}
+.journey-eta{text-align:right}
+.journey-eta .k{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gray2)}
+.journey-eta .v{font-size:18px;font-weight:800;color:var(--grn);margin-top:2px}
+.hold-banner{background:var(--abg);border:1px solid #F2DDB8;color:var(--amber);border-radius:10px;padding:12px 14px;font-size:12.5px;font-weight:600;margin-bottom:10px}
+
+.road{position:relative;padding:6px 0 2px}
+.road-line{position:absolute;top:15px;left:0;right:0;height:2px;background:var(--bdr);z-index:0}
+.road-line-fill{position:absolute;top:15px;left:0;height:2px;background:var(--blue);z-index:1;transition:width .6s ease}
+.road-steps{position:relative;z-index:2;display:flex;justify-content:space-between}
+.road-step{display:flex;flex-direction:column;align-items:center;flex:1;text-align:center}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--white);border:2px solid var(--bdr);margin-bottom:9px}
+.road-step.done .dot{background:var(--blue);border-color:var(--blue)}
+.road-step.current .dot{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 5px var(--mist2);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 5px var(--mist2)}50%{box-shadow:0 0 0 8px var(--mist)}}
+.road-step .lbl{font-size:10.5px;font-weight:600;color:var(--gray2);max-width:80px}
+.road-step.done .lbl{color:var(--gray)}
+.road-step.current .lbl{color:var(--navy);font-weight:700}
+
+/* ===== METRICS ROW ===== */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.metric{background:var(--white);border:1px solid var(--bdr);border-radius:13px;padding:16px 18px}
+.metric .k{font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray2);margin-bottom:6px}
+.metric .v{font-size:21px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.metric .s{font-size:11px;color:var(--gray);margin-top:3px}
+.metric.warn .v{color:var(--amber)}
+.metric.warn{border-color:#F2DDB8;background:var(--abg)}
+
+/* ===== TWO COLUMN ===== */
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--bdr);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.panel-h{padding:16px 20px 14px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center}
+.panel-h h3{font-size:13.5px;font-weight:700;color:var(--navy)}
+.panel-h .tag{font-size:10.5px;font-weight:700;color:var(--red);background:var(--rbg);padding:3px 9px;border-radius:20px}
+.panel-b{padding:14px 20px 18px}
+.empty-note{font-size:12px;color:var(--gray2);padding:8px 0}
+
+/* timeline */
+.tl-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #F0F2F5}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0}
+.tl-date{font-size:10px;color:var(--gray2);white-space:nowrap;padding-left:10px;margin-left:auto}
+.tl-txt{font-size:12.5px;color:var(--navy)}
+
+/* conditions checklist */
+.cond-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F5}
+.cond-item:last-child{border-bottom:none}
+.cond-box{width:17px;height:17px;border-radius:5px;border:2px solid var(--bdr);flex-shrink:0;margin-top:1px}
+.cond-item.done .cond-box{background:var(--grn);border-color:var(--grn);position:relative}
+.cond-item.done .cond-box:after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg)}
+.cond-txt .t{font-size:12.5px;font-weight:600;color:var(--navy)}
+.cond-item.done .cond-txt .t{color:var(--gray);text-decoration:line-through}
+.cond-txt .d{font-size:11px;color:var(--gray);margin-top:1px}
+.cond-group-h{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray2);margin:12px 0 2px}
+.cond-group-h:first-child{margin-top:2px}
+.cond-item.onfile .cond-box{border-color:var(--blue);background:var(--blue);position:relative}
+.cond-item.onfile .cond-box:after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg)}
+.onfile-tag{display:inline-block;font-size:10px;font-weight:700;color:var(--blue);background:var(--mist);padding:2px 8px;border-radius:12px;margin-left:6px;vertical-align:1px}
+.cond-item.onfile .d{color:var(--blue)}
+.panel-h .tag.ok{color:var(--grn);background:var(--gbg)}
+
+/* officer card */
+.officer{display:flex;gap:12px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--bdr)}
+.officer .av{width:44px;height:44px;border-radius:50%;background:var(--mist);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.officer .name{font-size:13.5px;font-weight:700;color:var(--navy)}
+.officer .role{font-size:11px;color:var(--gray)}
+.contact-row{display:flex;gap:8px}
+.cbtn{flex:1;text-align:center;padding:9px 0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--bdr);color:var(--navy);background:var(--paper);text-decoration:none;display:block}
+.cbtn:hover{background:var(--mist);border-color:var(--mist2);color:var(--blue)}
+
+/* details list */
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.dl-item .k{font-size:10px;color:var(--gray2);text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:3px}
+.dl-item .v{font-size:13px;font-weight:600;color:var(--navy)}
+
+@media (max-width:760px){
+  .cols{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+  .road-step .lbl{display:none}
+}
+
+/* ===== INVITE (admin) ===== */
+.invite-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.invite-open{border:1px solid var(--blue);background:var(--mist);color:var(--blue);font-weight:700;font-size:12px;padding:9px 14px;border-radius:8px;cursor:pointer;font-family:inherit}
+.invite-open:hover{background:var(--mist2)}
+.invite-panel{display:none;background:var(--paper);border:1px solid var(--bdr);border-radius:12px;padding:16px 16px 14px;margin-bottom:16px}
+.invite-panel.active{display:block}
+.invite-panel h2{font-family:var(--display);font-weight:500;font-size:17px;margin-bottom:2px}
+.invite-panel .hint{font-size:11.5px;color:var(--gray);margin-bottom:12px}
+.invite-row{display:flex;gap:8px}
+.invite-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.invite-actions .cbtn{flex:0 0 auto;padding:9px 14px}
+.invite-actions .primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.invite-actions .primary:hover{background:var(--navy2);color:#fff}
+.invite-preview{margin-top:12px}
+.invite-preview label{display:block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--gray2);margin-bottom:5px}
+.invite-preview textarea{width:100%;min-height:150px;padding:10px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:12px;font-family:inherit;color:var(--navy);resize:vertical;background:#fff;line-height:1.5}
+.invite-link{font-size:11.5px;color:var(--blue);word-break:break-all;background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:8px 10px;margin-top:8px}
+.invite-msg{font-size:11.5px;margin-top:8px;padding:8px 11px;border-radius:7px;display:none}
+.invite-msg.ok{display:block;background:var(--gbg);color:var(--grn)}
+.invite-msg.warn{display:block;background:var(--rbg);color:var(--red)}
+.row-invite{border:1px solid var(--bdr);background:#fff;color:var(--blue);font-weight:700;font-size:11px;padding:6px 11px;border-radius:7px;cursor:pointer;font-family:inherit;flex-shrink:0}
+.row-invite:hover{background:var(--mist)}
+.loan-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.loan-row .loan-main{flex:1;text-align:left;margin:0}
+
+/* ===== DOCUMENTS (borrower upload — general docs, not conditions) ===== */
+.doc-upload{background:var(--paper);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.doc-up-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doc-select{padding:9px 10px;border:1px solid var(--bdr);border-radius:8px;font-size:12.5px;font-family:inherit;color:var(--navy);background:#fff}
+.doc-file{flex:1;min-width:150px;font-size:12px;color:var(--navy)}
+.doc-up-btn{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.doc-up-btn:hover{background:var(--navy2)}
+.doc-up-btn:disabled{opacity:.6;cursor:default}
+.doc-hint{font-size:11px;color:var(--gray);margin-top:8px}
+.doc-msg{font-size:11.5px;margin-top:8px;padding:8px 11px;border-radius:7px;display:none}
+.doc-msg.ok{display:block;background:var(--gbg);color:var(--grn)}
+.doc-msg.warn{display:block;background:var(--rbg);color:var(--red)}
+.doc-item{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #F0F2F5}
+.doc-item:last-child{border-bottom:none}
+.doc-ic{font-size:16px;flex-shrink:0}
+.doc-info{flex:1;min-width:0}
+.doc-name{font-size:12.5px;font-weight:600;color:var(--navy);word-break:break-all}
+.doc-meta{font-size:11px;color:var(--gray);margin-top:1px}
+.doc-status{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--blue);background:var(--mist);padding:3px 8px;border-radius:12px;white-space:nowrap;flex-shrink:0}
+/* ===== OWNER DASHBOARD (admin) ===== */
+.adash{max-width:1240px;margin:0 auto;padding:26px 24px 80px;display:none}
+.adash.active{display:block}
+.od-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.od-head h1{font-family:var(--display);font-weight:500;font-size:28px}
+.od-head .sub{font-size:12px;color:var(--gray)}
+.od-btn{border:1px solid var(--bdr);background:var(--white);color:var(--navy);padding:8px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.od-btn:hover{background:var(--mist);border-color:var(--mist2);color:var(--blue)}
+.od-btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.od-btn.danger{color:var(--red);border-color:#f2c4c4}
+.od-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.od-kpi{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:14px 16px}
+.od-kpi .k{font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray2)}
+.od-kpi .v{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.od-kpi .s{font-size:11px;color:var(--gray);margin-top:2px}
+.od-kpi.money .v{color:var(--grn)}
+.od-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bdr);margin-bottom:16px;overflow-x:auto}
+.od-tab{padding:10px 14px;font-size:12.5px;font-weight:700;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.od-tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.od-tab .n{display:inline-block;margin-left:5px;background:var(--rbg);color:var(--red);font-size:10px;padding:1px 6px;border-radius:10px}
+.od-pane{display:none}.od-pane.on{display:block}
+.od-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.od-card h3{font-size:13.5px;margin-bottom:10px}
+.od-grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.sug{border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;background:var(--paper);margin-bottom:9px}
+.sug.p1{border-left-color:var(--red)}.sug.p2{border-left-color:var(--amber)}.sug.p3{border-left-color:var(--grn)}
+.sug .t{font-weight:700;font-size:13px}.sug .d{font-size:12px;color:var(--gray);margin-top:3px}
+.sug .val{float:right;font-size:12px;font-weight:800;color:var(--grn)}
+.chip{display:inline-block;font-size:10.5px;font-weight:700;background:var(--mist);color:var(--blue);padding:2px 8px;border-radius:10px;margin:4px 4px 0 0;cursor:pointer}
+.bar-row{display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center;font-size:12px;margin:6px 0}
+.bar{height:10px;background:var(--mist);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.od-table-wrap{overflow-x:auto;border:1px solid var(--bdr);border-radius:12px;background:var(--white)}
+table.odt{width:100%;border-collapse:collapse;font-size:12px;min-width:980px}
+table.odt th{text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--gray2);padding:10px;border-bottom:1px solid var(--bdr);cursor:pointer;white-space:nowrap;background:var(--paper)}
+table.odt td{padding:9px 10px;border-bottom:1px solid #F0F2F5;white-space:nowrap}
+table.odt tr:hover td{background:var(--mist)}
+table.odt td.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--mist);color:var(--blue)}
+.pill.g{background:var(--gbg);color:var(--grn)}.pill.r{background:var(--rbg);color:var(--red)}.pill.a{background:var(--abg);color:var(--amber)}
+.att{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #F0F2F5;font-size:12.5px}
+.att:last-child{border-bottom:none}
+.od-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.od-filters input,.od-filters select{padding:8px 10px;border:1px solid var(--bdr);border-radius:8px;font-family:inherit;font-size:12px}
+.od-set td input{width:70px;padding:5px 6px;border:1px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:12px}
+.od-note{font-size:11px;color:var(--gray);margin-top:8px}
+.od-modal{position:fixed;inset:0;background:rgba(15,30,53,.45);display:none;align-items:flex-start;justify-content:center;padding:60px 14px;z-index:50;overflow:auto}
+.od-modal.on{display:flex}.od-modal .box{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px 22px}
+@media (max-width:900px){.od-kpis{grid-template-columns:1fr 1fr}.od-grid2{grid-template-columns:1fr}.bar-row{grid-template-columns:90px 1fr 90px}}
+
+/* ===== CLIENT PORTAL 2.0 ===== */
+.p2-hint{font-size:12px;color:var(--gray);margin-top:10px;line-height:1.5}
+.p2-hint a,.p2-links a{color:var(--blue);font-weight:600;text-decoration:none}
+.p2-links{font-size:12px;margin-top:12px;text-align:center;color:var(--gray2)}
+.p2-loans{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+.p2-loan{flex:0 0 auto;min-width:200px;max-width:260px;text-align:left;background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:11px 14px;cursor:pointer;font-family:inherit;color:var(--navy)}
+.p2-loan:hover{border-color:var(--blue)}
+.p2-loan.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--mist2)}
+.p2-loan .a{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p2-loan .m{font-size:11px;color:var(--gray);margin-top:3px}
+.p2-loan .st{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;margin-top:6px;background:var(--mist);color:var(--blue)}
+.p2-loan .st.f{background:var(--gbg);color:var(--grn)}
+.p2-sec{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray2);align-self:center;flex:0 0 auto;padding:0 2px}
+.p2-promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:16px}
+.p2-promo{background:linear-gradient(135deg,var(--navy2),var(--navy3));color:#fff;border-radius:12px;padding:14px 16px}
+.p2-promo .t{font-family:var(--display);font-size:16px;font-weight:600}
+.p2-promo .b{font-size:12px;opacity:.85;margin-top:4px}
+.p2-promo a{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--navy);background:#fff;border-radius:8px;padding:6px 12px;text-decoration:none}
+.p2-progress{height:8px;background:#F0F2F5;border-radius:6px;overflow:hidden;margin:2px 0 12px}
+.p2-progress i{display:block;height:100%;background:var(--grn);border-radius:6px;transition:width .4s}
+.p2-ptxt{font-size:12px;color:var(--gray);margin-bottom:6px}
+.cond-item .p2-up{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:700;border:1px solid var(--blue);color:var(--blue);background:var(--white);border-radius:8px;padding:5px 10px;cursor:pointer;font-family:inherit}
+.cond-item .p2-up:hover{background:var(--mist)}
+.cond-item.received .cond-box{border-color:var(--amber);background:var(--abg)}
+.p2-rtag{display:inline-block;font-size:10px;font-weight:700;color:var(--amber);background:var(--abg);padding:2px 8px;border-radius:12px;margin-left:6px;vertical-align:1px}
+.cond-item.received .d{color:var(--amber)}
+@media (max-width:760px){ .p2-loan{min-width:170px} .cond-item{flex-wrap:wrap} .cond-item .p2-up{margin-left:27px} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="pulse-lockup">
+      <div class="pulse-mark">
+        <span class="pulse-word">PULSE</span>
+        <span class="pulse-pill">
+          <svg viewBox="0 0 88 26" width="72" height="19" aria-hidden="true">
+            <polyline class="pulse-ecg" points="6,13 12,13 15,5 19,21 22,7 25,17 29,13 78,13"/>
+            <circle class="pulse-dot" cx="75" cy="13" r="4"/>
+          </svg>
+        </span>
+      </div>
+      <div class="pulse-by">by Revive Capital™</div>
+    </div>
+    <div class="brand-divider"></div>
+    <div class="brand-sub">Client Portal</div>
+  </div>
+  <div class="topnav">
+    <button class="signout" id="signout-btn" onclick="portalLogout()">Sign out</button>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div class="auth-wrap" id="auth-wrap">
+  <div class="auth-card">
+    <h1>Your loans, in one place</h1>
+    <p class="sub">Real-time status, straight from your loan officer's desk.</p>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-code" onclick="showAuthForm('code')">Sign in</div>
+      <div class="auth-tab" id="tab-login" onclick="showAuthForm('login')">Password</div>
+      <div class="auth-tab" id="tab-register" onclick="showAuthForm('register')" style="display:none">First time here</div>
+      <div class="auth-tab" id="tab-admin" onclick="showAuthForm('admin')">Admin</div>
+    </div>
+
+    <div class="auth-form active" id="form-code">
+      <div id="code-step1">
+        <div class="field"><label>Email on your loan</label><input type="email" id="code-email" autocomplete="email" inputmode="email" onkeydown="if(event.key==='Enter')p2SendCode()"/></div>
+        <button class="auth-btn" id="code-send-btn" onclick="p2SendCode()">Email me a sign-in code</button>
+        <div class="p2-hint">No password needed. We'll email you a 6-digit code. It opens every loan you've done with us.</div>
+      </div>
+      <div id="code-step2" style="display:none">
+        <div class="p2-hint" id="code-sent-to" style="margin:0 0 12px"></div>
+        <div class="field"><label>6-digit code</label><input type="text" id="code-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" onkeydown="if(event.key==='Enter')p2VerifyCode()"/></div>
+        <button class="auth-btn" id="code-verify-btn" onclick="p2VerifyCode()">Sign in</button>
+        <div class="p2-links"><a href="#" onclick="p2SendCode(true);return false">Send a new code</a> · <a href="#" onclick="p2CodeBack();return false">Use a different email</a></div>
+      </div>
+      <div class="auth-msg" id="code-msg"></div>
+      <div class="p2-hint" style="margin-top:14px">Trouble getting in? Call us at <a href="tel:9497350829">949-735-0829</a>.</div>
+    </div>
+
+    <div class="auth-form" id="form-login">
+      <div class="field"><label>Email</label><input type="email" id="login-email" autocomplete="username"/></div>
+      <div class="field"><label>Password</label><input type="password" id="login-password" autocomplete="current-password"/></div>
+      <button class="auth-btn" id="login-btn" onclick="portalLogin()">Log in</button>
+      <div class="auth-msg" id="login-msg"></div>
+    </div>
+
+    <div class="auth-form" id="form-register">
+      <div class="field"><label>Loan number</label><input type="text" id="reg-loannum" placeholder="R000123"/></div>
+      <div class="field"><label>Email on file with your loan officer</label><input type="email" id="reg-email" autocomplete="username"/></div>
+      <div class="field"><label>Create a password</label><input type="password" id="reg-password" autocomplete="new-password"/></div>
+      <button class="auth-btn" id="register-btn" onclick="portalRegister()">Create account</button>
+      <div class="auth-msg" id="register-msg"></div>
+    </div>
+
+    <div class="auth-form" id="form-admin">
+      <div class="field"><label>Admin email</label><input type="email" id="admin-email" autocomplete="username"/></div>
+      <div class="field"><label>Admin password</label><input type="password" id="admin-password" autocomplete="current-password"/></div>
+      <button class="auth-btn" id="admin-btn" onclick="portalAdminLogin()">Log in as admin</button>
+      <div class="auth-msg" id="admin-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOAN PICKER (shown above the dashboard when in admin mode) -->
+<div class="auth-wrap" id="admin-picker-wrap" style="display:none;max-width:500px">
+  <div class="auth-card">
+    <h1>Admin view</h1>
+    <p class="sub">Pick any loan to view it exactly as the borrower sees it.</p>
+
+    <div class="invite-bar">
+      <button class="invite-open" id="invite-toggle" onclick="toggleInvitePanel()">✉ Invite a borrower</button>
+    </div>
+
+    <div class="invite-panel" id="invite-panel">
+      <h2>Invite a borrower</h2>
+      <p class="hint">Generates a personalized link so the borrower can set up portal access. <b>You send it from your own email</b> — nothing is sent automatically.</p>
+      <div class="field"><label>Loan number</label><input type="text" id="inv-loannum" placeholder="R000123" autocomplete="off"/></div>
+      <div class="field"><label>Borrower email</label><input type="email" id="inv-email" placeholder="borrower@email.com" autocomplete="off"/></div>
+      <div class="field"><label>Borrower name (optional)</label><input type="text" id="inv-name" placeholder="First name" autocomplete="off"/></div>
+      <div class="invite-actions">
+        <button class="cbtn primary" onclick="buildInvite()">Preview invite</button>
+      </div>
+      <div class="invite-preview" id="inv-preview" style="display:none">
+        <label>Invite message (editable)</label>
+        <textarea id="inv-body"></textarea>
+        <div class="invite-link" id="inv-linkbox"></div>
+        <div class="invite-actions">
+          <a class="cbtn primary" id="inv-mailto" href="#">Open in email app</a>
+          <button class="cbtn" onclick="copyInvite()">Copy message</button>
+          <button class="cbtn" onclick="copyInviteLink()">Copy link only</button>
+        </div>
+        <div class="invite-msg" id="inv-msg"></div>
+      </div>
+    </div>
+
+    <button class="auth-btn" style="background:var(--blue);margin-bottom:12px" onclick="loadAdminDash()">← Back to Owner Dashboard</button>
+    <div id="admin-loan-list" style="margin-bottom:14px"></div>
+    <button class="auth-btn" style="background:var(--gray2)" onclick="portalLogout()">Log out</button>
+  </div>
+</div>
+
+<!-- OWNER DASHBOARD (admin) -->
+<div class="adash" id="adash">
+  <div class="od-head">
+    <div><h1>Owner Dashboard</h1><div class="sub" id="od-updated">Loading…</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="od-btn" onclick="openInvite('')">✉ Invite a borrower</button>
+      <button class="od-btn" onclick="loadAdminDash()">↻ Refresh</button>
+      <button class="od-btn" onclick="portalLogout()">Log out</button>
+    </div>
+  </div>
+  <div class="od-kpis" id="od-kpis"></div>
+  <div class="od-tabs" id="od-tabs">
+    <div class="od-tab on" data-p="ov">Overview</div>
+    <div class="od-tab" data-p="pipe">Pipeline</div>
+    <div class="od-tab" data-p="att">Needs attention<span class="n" id="od-n-att"></span></div>
+    <div class="od-tab" data-p="inc">Income</div>
+    <div class="od-tab" data-p="cli">Clients</div>
+    <div class="od-tab" data-p="dq">Data quality<span class="n" id="od-n-dq"></span></div>
+    <div class="od-tab" data-p="set">Settings</div>
+  </div>
+  <div class="od-pane on" id="od-ov"></div>
+  <div class="od-pane" id="od-pipe"></div>
+  <div class="od-pane" id="od-att"></div>
+  <div class="od-pane" id="od-inc"></div>
+  <div class="od-pane" id="od-cli"></div>
+  <div class="od-pane" id="od-dq"></div>
+  <div class="od-pane" id="od-set"></div>
+</div>
+<div class="od-modal" id="od-modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="box" id="od-modal-box"></div></div>
+
+<!-- DASHBOARD -->
+<div class="shell" id="shell">
+  <div class="greeting">
+    <div>
+      <h1>Welcome back<span id="greet-name"></span></h1>
+      <p>Here's where your loan stands right now.</p>
+      <button id="admin-back-btn" class="cbtn" style="display:none;margin-top:8px;padding:6px 14px;font-size:11px" onclick="backToAdminList()">← Back to Owner Dashboard</button>
+    </div>
+    <div class="loan-chip">
+      <span class="num" id="chip-num"></span>
+      <span class="addr" id="chip-addr"></span>
+    </div>
+  </div>
+
+  <div id="p2-loans" class="p2-loans" style="display:none"></div>
+  <div id="p2-promos" class="p2-promos" style="display:none"></div>
+
+  <div class="journey-card">
+    <div id="hold-banner-slot"></div>
+    <div class="journey-top">
+      <div>
+        <div class="journey-label">Current stage</div>
+        <div class="journey-stage" id="stage-name"></div>
+      </div>
+      <div class="journey-eta">
+        <div class="k">Est. closing</div>
+        <div class="v" id="stage-eta">—</div>
+      </div>
+    </div>
+    <div class="road">
+      <div class="road-line"></div>
+      <div class="road-line-fill" id="road-fill" style="width:0%"></div>
+      <div class="road-steps" id="road-steps"></div>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics-row"></div>
+
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <div class="panel-h"><h3>Outstanding conditions</h3><span class="tag" id="cond-open-tag"></span></div>
+        <div class="panel-b" id="cond-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Recent activity</h3></div>
+        <div class="panel-b" id="activity-list"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" id="officer-panel">
+        <div class="panel-h"><h3>Your loan officer</h3></div>
+        <div class="panel-b" id="officer-body"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Loan details</h3></div>
+        <div class="panel-b"><div class="dl" id="details-list"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="docs-panel" style="margin-top:4px;display:none">
+    <div class="panel-h"><h3>Your documents</h3><span class="tag" id="docs-count-tag" style="color:var(--blue);background:var(--mist);display:none"></span></div>
+    <div class="panel-b">
+      <div class="doc-upload">
+        <div class="doc-up-row">
+          <select id="doc-type" class="doc-select" aria-label="Document type">
+            <option value="">Document type…</option>
+            <option>Pay stub</option>
+            <option>Bank statement</option>
+            <option>Tax return / W-2</option>
+            <option>ID / Driver's license</option>
+            <option>Letter of explanation</option>
+            <option>Insurance</option>
+            <option>Other</option>
+          </select>
+          <input type="file" id="doc-file" class="doc-file" accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.xls,.xlsx"/>
+          <button class="doc-up-btn" id="doc-up-btn" onclick="uploadDoc()">Upload</button>
+        </div>
+        <div class="doc-hint">Upload any document for your loan file — pay stubs, bank statements, letters, and more. Max 15&nbsp;MB per file. For an item on your checklist, use its Upload button so it's matched to that item.</div>
+        <div class="doc-msg" id="doc-msg"></div>
+      </div>
+      <div id="docs-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — set this to your Railway backend URL after deploying,
+   e.g. "https://revive-portal-api.up.railway.app"
+   ========================================================= */
+const API_BASE = "https://revive-loan-portal-api-production.up.railway.app";
+
+const STAGES = ["Application","Processing","Underwriting","Conditions","Clear to Close","Funded"];
+
+function showAuthForm(which){
+  document.getElementById('tab-code').classList.toggle('active', which==='code');
+  document.getElementById('form-code').classList.toggle('active', which==='code');
+  document.getElementById('tab-login').classList.toggle('active', which==='login');
+  document.getElementById('tab-register').classList.toggle('active', which==='register');
+  document.getElementById('tab-admin').classList.toggle('active', which==='admin');
+  document.getElementById('form-login').classList.toggle('active', which==='login');
+  document.getElementById('form-register').classList.toggle('active', which==='register');
+  document.getElementById('form-admin').classList.toggle('active', which==='admin');
+}
+
+function setMsg(id, text, type){
+  var el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'auth-msg ' + (type || '');
+}
+
+async function portalRegister(){
+  var btn = document.getElementById('register-btn'); btn.disabled = true;
+  setMsg('register-msg','','');
+  try{
+    var res = await fetch(API_BASE + '/auth/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        loan_number: document.getElementById('reg-loannum').value.trim(),
+        email: document.getElementById('reg-email').value.trim(),
+        password: document.getElementById('reg-password').value
+      })
+    });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'Could not create your account.');
+    localStorage.setItem('revive_portal_token', data.access_token);
+    await loadDashboard();
+  }catch(e){
+    setMsg('register-msg', e.message, 'error');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function portalLogin(){
+  var btn = document.getElementById('login-btn'); btn.disabled = true;
+  setMsg('login-msg','','');
+  try{
+    var res = await fetch(API_BASE + '/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('login-email').value.trim(),
+        password: document.getElementById('login-password').value
+      })
+    });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'Incorrect email or password.');
+    localStorage.setItem('revive_portal_token', data.access_token);
+    await loadDashboard();
+  }catch(e){
+    setMsg('login-msg', e.message, 'error');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function portalLogout(){
+  localStorage.removeItem('revive_portal_token');
+  localStorage.removeItem('revive_admin_token');
+  document.getElementById('shell').classList.remove('active');
+  document.getElementById('admin-picker-wrap').style.display = 'none';
+  document.getElementById('adash').classList.remove('active');
+  document.getElementById('admin-back-btn').style.display = 'none';
+  document.getElementById('signout-btn').style.display = 'none';
+  document.getElementById('auth-wrap').style.display = 'block';
+}
+
+async function portalAdminLogin(){
+  var btn = document.getElementById('admin-btn'); btn.disabled = true;
+  setMsg('admin-msg','','');
+  try{
+    var res = await fetch(API_BASE + '/admin/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('admin-email').value.trim(),
+        password: document.getElementById('admin-password').value
+      })
+    });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'Incorrect email or password.');
+    localStorage.setItem('revive_admin_token', data.access_token);
+    await loadAdminLoanList();
+  }catch(e){
+    setMsg('admin-msg', e.message, 'error');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function loadAdminLoanList(){
+  var token = localStorage.getItem('revive_admin_token');
+  if(!token) return;
+  try{
+    var res = await fetch(API_BASE + '/admin/loans', { headers: { 'Authorization': 'Bearer ' + token } });
+    if(res.status === 401 || res.status === 403){ portalLogout(); return; }
+    var loans = await res.json();
+    document.getElementById('auth-wrap').style.display = 'none';
+    document.getElementById('admin-picker-wrap').style.display = 'block';
+    document.getElementById('signout-btn').style.display = 'inline-block';
+    window.__ADMIN_LOANS = loans;
+    if(!window.__AD_PICKER){ document.getElementById('admin-picker-wrap').style.display = 'none'; loadAdminDash(); }
+    var list = document.getElementById('admin-loan-list');
+    list.innerHTML = loans.length ? loans.map(function(l, i){
+      return '<div class="loan-row">' +
+        '<div class="cbtn loan-main" style="padding:12px" onclick="viewLoanAsAdmin(\'' + esc(l.loan_number) + '\')"><b>' + esc(l.loan_number) + '</b> — ' + esc(l.borrower_name) + ' <span style="color:var(--gray)">(' + esc(l.stage) + ')</span></div>' +
+        '<button class="row-invite" onclick="prefillInvite(' + i + ')">✉ Invite</button>' +
+      '</div>';
+    }).join('') : '<div class="empty-note">No loans in the system yet.</div>';
+  }catch(e){
+    setMsg('admin-msg', 'Could not load loans.', 'error');
+  }
+}
+
+async function viewLoanAsAdmin(loanNumber){
+  var token = localStorage.getItem('revive_admin_token');
+  try{
+    var res = await fetch(API_BASE + '/admin/loans/' + encodeURIComponent(loanNumber), { headers: { 'Authorization': 'Bearer ' + token } });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'Could not load that loan.');
+    document.getElementById('admin-picker-wrap').style.display = 'none';
+    document.getElementById('adash').classList.remove('active');
+    document.getElementById('admin-back-btn').style.display = 'inline-block';
+    renderDashboard(data);
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+function backToAdminList(){
+  document.getElementById('shell').classList.remove('active');
+  document.getElementById('admin-back-btn').style.display = 'none';
+  loadAdminDash();
+}
+
+/* ===================== OWNER DASHBOARD ===================== */
+var AD = {data:null, sort:{k:'stage',dir:1}};
+function adTok(){ return localStorage.getItem('revive_admin_token'); }
+async function adFetch(path, opts){
+  opts = opts || {}; opts.headers = Object.assign({'Authorization':'Bearer '+adTok()}, opts.headers||{});
+  var r = await fetch(API_BASE + path, opts);
+  if(r.status === 401 || r.status === 403){ portalLogout(); throw new Error('Session expired - please log in again.'); }
+  return r;
+}
+function m0(n){ return '$' + Math.round(Number(n||0)).toLocaleString(); }
+function mK(n){ n=Number(n||0); return n>=1e6 ? '$'+(n/1e6).toFixed(2)+'M' : n>=1e3 ? '$'+Math.round(n/1e3)+'K' : '$'+Math.round(n); }
+function showAdminDash(){
+  document.getElementById('admin-picker-wrap').style.display='none';
+  document.getElementById('shell').classList.remove('active');
+  document.getElementById('admin-back-btn').style.display='none';
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('adash').classList.add('active');
+  document.getElementById('signout-btn').style.display='inline-block';
+}
+async function loadAdminDash(){
+  showAdminDash();
+  document.getElementById('od-updated').textContent = 'Loading…';
+  try{
+    var r = await adFetch('/admin/overview'); var d = await r.json();
+    if(!r.ok) throw new Error(d.detail || 'Could not load the dashboard.');
+    AD.data = d; renderAdminDash();
+  }catch(e){ document.getElementById('od-updated').textContent = e.message; }
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('.od-tab'); if(!t) return;
+  document.querySelectorAll('.od-tab').forEach(function(x){ x.classList.toggle('on', x===t); });
+  document.querySelectorAll('.od-pane').forEach(function(p){ p.classList.toggle('on', p.id==='od-'+t.dataset.p); });
+});
+function renderAdminDash(){
+  var d = AD.data, s = d.summary, inc = d.income;
+  document.getElementById('od-updated').textContent = 'Updated ' + new Date(d.generated).toLocaleString() + ' · income figures are estimates from Settings';
+  var k = [
+    ['Active pipeline', s.active_count + ' loans', mK(s.active_volume) + ' volume', ''],
+    ['Expected income', m0(inc.expected), 'weighted by stage odds', 'money'],
+    ['Pipeline income range', mK(inc.pipeline_low) + ' – ' + mK(inc.pipeline_high), 'typical ' + m0(inc.pipeline_typical), 'money'],
+    ['Near-term (Cond + CTC)', m0(inc.near_term), 'closest to funding', 'money'],
+    ['Funded this month', s.funded_mtd_count + ' · ' + mK(s.funded_mtd_volume), 'est. earned ' + m0(inc.earned_mtd), ''],
+    ['Funded YTD', s.funded_ytd_count + ' · ' + mK(s.funded_ytd_volume), 'est. earned ' + m0(inc.earned_ytd), ''],
+    ['Pull-through (12 mo)', s.pull_through_12m==null ? '—' : s.pull_through_12m + '%', 'share of closed files that funded', ''],
+    ['Portal activation', s.portal_activation_active==null ? '—' : s.portal_activation_active + '%', 'of active borrowers logged in', '']
+  ];
+  document.getElementById('od-kpis').innerHTML = k.map(function(x){ return '<div class="od-kpi '+x[3]+'"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div><div class="s">'+esc(x[2])+'</div></div>'; }).join('');
+  document.getElementById('od-n-att').textContent = d.attention.filter(function(a){return a.severity!=='low';}).length || '';
+  document.getElementById('od-n-dq').textContent = d.data_quality.length || '';
+  renderOverview(); renderPipeline(); renderAttention(); renderIncome(); renderClients(); renderDQ(); renderSettings();
+}
+function chips(arr){ return (arr||[]).slice(0,12).map(function(n){ return '<span class="chip" onclick="viewLoanAsAdmin(\''+esc(n)+'\')">'+esc(n)+'</span>'; }).join(''); }
+function renderOverview(){
+  var d = AD.data;
+  var sug = d.suggestions.length ? d.suggestions.map(function(x){
+    return '<div class="sug p'+x.priority+'">'+(x.value?'<span class="val">'+m0(x.value)+' at stake</span>':'')+'<div class="t">'+esc(x.title)+'</div><div class="d">'+esc(x.detail)+'</div>'+chips(x.loans)+'</div>';
+  }).join('') : '<div class="empty-note">Nothing urgent — nice.</div>';
+  var maxV = Math.max.apply(null, d.stages.map(function(x){return x.volume;}).concat([1]));
+  var funnel = d.stages.map(function(x){ return '<div class="bar-row"><div><b>'+esc(x.stage)+'</b> <span style="color:var(--gray)">('+x.count+')</span></div><div class="bar"><i style="width:'+Math.round(100*x.volume/maxV)+'%"></i></div><div style="text-align:right">'+mK(x.volume)+'</div></div>'; }).join('');
+  var progs = Object.keys(d.programs).map(function(p){ var v=d.programs[p]; return '<tr><td>'+esc(p)+'</td><td class="num">'+v.count+'</td><td class="num">'+mK(v.volume)+'</td><td class="num">'+m0(v.income_typical)+'</td></tr>'; }).join('');
+  var h = d.health, as = h.approval_sync;
+  var aging = Object.keys(d.summary.avg_days_in_stage).map(function(st){ var v=d.summary.avg_days_in_stage[st]; return '<tr><td>'+esc(st)+'</td><td class="num">'+(v==null?'—':v+' days')+'</td></tr>'; }).join('');
+  document.getElementById('od-ov').innerHTML =
+    '<div class="od-grid2"><div><div class="od-card"><h3>💡 Suggested next moves</h3>'+sug+'</div></div><div>'+
+    '<div class="od-card"><h3>Pipeline by stage</h3>'+funnel+'</div>'+
+    '<div class="od-card"><h3>Active pipeline by program</h3><div class="od-table-wrap" style="border:none"><table class="odt" style="min-width:0"><tr><th>Program</th><th>Loans</th><th>Volume</th><th>Est. income</th></tr>'+(progs||'<tr><td colspan=4>—</td></tr>')+'</table></div></div>'+
+    '<div class="od-card"><h3>Average days in stage</h3><table class="odt" style="min-width:0">'+aging+'</table></div>'+
+    '<div class="od-card"><h3>Automation health</h3><div style="font-size:12px;line-height:1.8">Approval sync: '+(as.enabled?'<span class="pill g">on</span>':'<span class="pill r">off</span>')+' last run '+(as.last_finished?new Date(as.last_finished).toLocaleString():'—')+(as.error?' <span class="pill r">'+esc(as.error.slice(0,80))+'</span>':'')+
+    '<br>Approval files read: '+(as.files_seen||0)+' · held for review: '+as.help+'<br>Campaign emails sent: '+h.campaign_sent+' · unsubscribed: '+h.unsubscribed+'<br>Portal uploads copied to OneDrive: '+h.portal_uploads_exported+'</div></div>'+
+    '</div></div>';
+}
+function rowsFiltered(){
+  var q=(document.getElementById('od-q')||{}).value||'', st=(document.getElementById('od-st')||{}).value||'', pg=(document.getElementById('od-pg')||{}).value||'';
+  q=q.toLowerCase();
+  var rows = AD.data.loans.filter(function(r){
+    return (!st || r.stage===st) && (!pg || r.program===pg) && (!q || (r.loan_number+' '+r.borrower+' '+(r.email||'')+' '+(r.address||'')).toLowerCase().indexOf(q)>=0);
+  });
+  var k=AD.sort.k, dir=AD.sort.dir, order=['Application','Processing','Underwriting','Conditions','Clear to Close','Funded','On Hold','Withdrawn'];
+  rows.sort(function(a,b){
+    var x=a[k], y=b[k];
+    if(k==='stage'){ x=order.indexOf(x); y=order.indexOf(y); }
+    if(k==='needed'){ x=a.conditions.needed; y=b.conditions.needed; }
+    if(x==null) return 1; if(y==null) return -1;
+    return (x>y?1:x<y?-1:0)*dir;
+  });
+  return rows;
+}
+function adSort(k){ AD.sort = {k:k, dir: AD.sort.k===k ? -AD.sort.dir : (k==='amount'||k==='income_typical'||k==='days_in_stage'||k==='needed'?-1:1)}; drawPipeTable(); }
+function renderPipeline(){
+  var stages=['Application','Processing','Underwriting','Conditions','Clear to Close','Funded','On Hold','Withdrawn'];
+  var progs=Object.keys(AD.data.loans.reduce(function(m,r){m[r.program]=1;return m;},{}));
+  document.getElementById('od-pipe').innerHTML='<div class="od-filters"><input id="od-q" placeholder="Search name, loan #, email, address" oninput="drawPipeTable()" style="flex:1;min-width:220px">'+
+    '<select id="od-st" onchange="drawPipeTable()"><option value="">All stages</option>'+stages.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select>'+
+    '<select id="od-pg" onchange="drawPipeTable()"><option value="">All programs</option>'+progs.map(function(s){return '<option>'+esc(s)+'</option>';}).join('')+'</select></div><div class="od-table-wrap" id="od-pipe-t"></div>';
+  drawPipeTable();
+}
+function stagePill(s){ var c = s==='Funded'?'g':(s==='Withdrawn'||s==='On Hold')?'r':(s==='Conditions'||s==='Clear to Close')?'a':''; return '<span class="pill '+c+'">'+esc(s)+'</span>'; }
+function drawPipeTable(){
+  var rows=rowsFiltered(); var tot=rows.reduce(function(m,r){m.a+=r.amount;m.i+=r.income_typical;return m;},{a:0,i:0});
+  var cols=[['loan_number','Loan'],['borrower','Borrower'],['program','Program'],['stage','Stage'],['days_in_stage','Days in stage'],['amount','Amount'],['income_typical','Est. income'],['needed','Needed / on file / cleared'],['portal_active','Portal'],['days_since_activity','Last activity'],['lock_days','Lock'],['est_close','Est. close']];
+  document.getElementById('od-pipe-t').innerHTML='<table class="odt"><tr>'+cols.map(function(c){return '<th onclick="adSort(\''+c[0]+'\')">'+c[1]+(AD.sort.k===c[0]?(AD.sort.dir>0?' ▲':' ▼'):'')+'</th>';}).join('')+'<th></th></tr>'+
+  rows.map(function(r){ var c=r.conditions;
+    return '<tr><td><b>'+esc(r.loan_number)+'</b></td><td>'+esc(r.borrower)+'<div style="font-size:10.5px;color:var(--gray)">'+esc(r.email||'')+'</div></td><td>'+esc(r.program)+'</td><td>'+stagePill(r.stage)+'</td>'+
+    '<td class="num">'+(r.days_in_stage==null?'—':r.days_in_stage)+'</td><td class="num">'+m0(r.amount)+'</td><td class="num">'+m0(r.income_typical)+'</td>'+
+    '<td>'+(c.needed?'<span class="pill r">'+c.needed+'</span> ':'0 ')+'/ '+c.on_file+' / '+c.cleared+'</td>'+
+    '<td>'+(r.portal_active?'<span class="pill g">active</span>':'<span class="pill">not yet</span>')+'</td>'+
+    '<td class="num">'+(r.days_since_activity==null?'—':r.days_since_activity+'d ago')+'</td>'+
+    '<td>'+(r.lock_days==null?'—':(r.lock_days<0?'<span class="pill r">expired</span>':r.lock_days<=10?'<span class="pill a">'+r.lock_days+'d</span>':r.lock_days+'d'))+'</td><td>'+esc(r.est_close||'—')+'</td>'+
+    '<td><button class="od-btn" onclick="viewLoanAsAdmin(\''+esc(r.loan_number)+'\')">Open</button> <button class="od-btn" onclick="adDocs(\''+esc(r.loan_number)+'\')">Docs</button> <button class="od-btn" onclick="openInvite(\''+esc(r.loan_number)+'\')">Invite</button></td></tr>';
+  }).join('')+'<tr><td colspan=5><b>'+rows.length+' loans</b></td><td class="num"><b>'+m0(tot.a)+'</b></td><td class="num"><b>'+m0(tot.i)+'</b></td><td colspan=6></td></tr></table>';
+}
+function renderAttention(){
+  var a=AD.data.attention; var ic={high:'🔴',medium:'🟠',low:'🔵'};
+  document.getElementById('od-att').innerHTML='<div class="od-card">'+(a.length?a.map(function(x){
+    return '<div class="att"><div>'+ic[x.severity]+'</div><div style="flex:1"><b>'+esc(x.kind)+'</b> — '+esc(x.message)+'<div style="font-size:11px;color:var(--gray)">'+esc(x.loan_number)+' · '+esc(x.borrower)+' · '+esc(x.stage)+(x.income?' · '+m0(x.income)+' est. income':'')+'</div></div><button class="od-btn" onclick="viewLoanAsAdmin(\''+esc(x.loan_number)+'\')">Open</button></div>';
+  }).join(''):'<div class="empty-note">Nothing needs attention.</div>')+'</div>';
+}
+function renderIncome(){
+  var d=AD.data, inc=d.income, s=d.settings;
+  var bs=Object.keys(inc.by_stage).map(function(st){ return '<tr><td>'+esc(st)+'</td><td class="num">'+m0(inc.by_stage[st])+'</td><td class="num">'+Math.round(100*(s.stage_probability[st]||0))+'%</td><td class="num">'+m0(inc.by_stage[st]*(s.stage_probability[st]||0))+'</td></tr>'; }).join('');
+  var top=d.loans.filter(function(r){return ['Application','Processing','Underwriting','Conditions','Clear to Close'].indexOf(r.stage)>=0;}).sort(function(a,b){return b.income_typical-a.income_typical;}).slice(0,10)
+    .map(function(r){ return '<tr><td>'+esc(r.loan_number)+'</td><td>'+esc(r.borrower)+'</td><td>'+esc(r.program)+'</td><td>'+stagePill(r.stage)+'</td><td class="num">'+m0(r.amount)+'</td><td class="num">'+r.income_pct+'%</td><td class="num">'+m0(r.income_typical)+'</td></tr>'; }).join('');
+  document.getElementById('od-inc').innerHTML='<div class="od-grid2"><div class="od-card"><h3>Expected income by stage</h3><table class="odt" style="min-width:0"><tr><th>Stage</th><th>Typical</th><th>Odds</th><th>Expected</th></tr>'+bs+
+    '<tr><td><b>Total</b></td><td class="num"><b>'+m0(inc.pipeline_typical)+'</b></td><td></td><td class="num"><b>'+m0(inc.expected)+'</b></td></tr></table><div class="od-note">Range across the active pipeline: '+m0(inc.pipeline_low)+' (low) – '+m0(inc.pipeline_high)+' (high). Earned (funded, est.): '+m0(inc.earned_mtd)+' this month · '+m0(inc.earned_ytd)+' YTD.</div></div>'+
+    '<div class="od-card"><h3>Top 10 files by income</h3><div class="od-table-wrap" style="border:none"><table class="odt" style="min-width:560px"><tr><th>Loan</th><th>Borrower</th><th>Program</th><th>Stage</th><th>Amount</th><th>%</th><th>Est.</th></tr>'+top+'</table></div></div></div>'+
+    '<div class="od-note">Estimates only, from Settings: DSCR & HELOC = borrower-paid + lender YSP; Conventional, FHA, VA, Construction = borrower-paid only (capped). Not a record of what was charged.</div>';
+}
+function renderClients(){
+  var rows=AD.data.loans.filter(function(r){return r.stage!=='Withdrawn';});
+  var notOn=rows.filter(function(r){return !r.portal_active && !r.placeholder_email && r.stage!=='Funded';});
+  var ups=AD.data.loans.filter(function(r){return r.last_upload;}).sort(function(a,b){return b.last_upload.localeCompare(a.last_upload);}).slice(0,15);
+  document.getElementById('od-cli').innerHTML='<div class="od-grid2"><div class="od-card"><h3>Active borrowers not on the portal yet ('+notOn.length+')</h3>'+(notOn.length?notOn.map(function(r){
+    return '<div class="att"><div style="flex:1"><b>'+esc(r.borrower)+'</b> · '+esc(r.loan_number)+' · '+stagePill(r.stage)+'<div style="font-size:11px;color:var(--gray)">'+esc(r.email)+'</div></div><button class="od-btn" onclick="openInvite(\''+esc(r.loan_number)+'\')">✉ Invite</button></div>';
+  }).join(''):'<div class="empty-note">Everyone active is on the portal.</div>')+'</div>'+
+  '<div class="od-card"><h3>Recent borrower uploads</h3>'+(ups.length?ups.map(function(r){
+    return '<div class="att"><div style="flex:1"><b>'+esc(r.borrower)+'</b> · '+esc(r.loan_number)+'<div style="font-size:11px;color:var(--gray)">'+r.docs+' file(s) · last '+new Date(r.last_upload).toLocaleString()+'</div></div><button class="od-btn" onclick="adDocs(\''+esc(r.loan_number)+'\')">Docs</button></div>';
+  }).join(''):'<div class="empty-note">No uploads yet.</div>')+'</div></div>';
+}
+async function renderDQ(){
+  var dq=AD.data.data_quality;
+  var del=[]; try{ var r=await adFetch('/admin/deleted'); del=await r.json(); }catch(e){}
+  document.getElementById('od-dq').innerHTML='<div class="od-card"><h3>Issues ('+dq.length+')</h3>'+(dq.length?dq.map(function(x){
+    return '<div class="att"><div style="flex:1"><span class="pill a">'+esc(x.kind)+'</span> '+esc(x.message)+'</div><div>'+x.loans.slice(0,4).map(function(n){return '<button class="od-btn danger" onclick="adDelete(\''+esc(n)+'\')">Delete '+esc(n)+'</button> ';}).join('')+'</div></div>';
+  }).join(''):'<div class="empty-note">Clean.</div>')+'<div class="od-note">Delete archives a full copy first and can be undone below. It is blocked for loans where the borrower has a portal login or uploaded documents — set those to Withdrawn in Pulse instead. Deleting in the CRM does not remove the loan here, so remove it here too.</div></div>'+
+  '<div class="od-card"><h3>Deleted (archive)</h3>'+(del.length?del.map(function(x){return '<div class="att"><div style="flex:1"><b>'+esc(x.loan_number)+'</b> '+esc(x.borrower||'')+' · deleted '+new Date(x.deleted_at).toLocaleString()+'</div><button class="od-btn" onclick="adRestore(\''+esc(x.loan_number)+'\')">Restore</button></div>';}).join(''):'<div class="empty-note">Nothing deleted.</div>')+'</div>';
+}
+async function adDelete(ln){
+  var typed=prompt('DELETE '+ln+' from the client portal?\n\nA full copy is archived and can be restored.\nType the loan number to confirm:');
+  if(typed===null) return;
+  if(typed.trim()!==ln){ alert('Loan number did not match — nothing deleted.'); return; }
+  try{ var r=await adFetch('/admin/loans/'+encodeURIComponent(ln)+'?confirm='+encodeURIComponent(ln),{method:'DELETE'}); var d=await r.json(); alert(r.ok?('Deleted '+ln+'.'):(d.detail||'Could not delete.')); }catch(e){ alert(e.message); }
+  loadAdminDash();
+}
+async function adRestore(ln){
+  try{ var r=await adFetch('/admin/deleted/'+encodeURIComponent(ln)+'/restore',{method:'POST'}); var d=await r.json(); alert(r.ok?('Restored '+ln+'.'):(d.detail||'Could not restore.')); }catch(e){ alert(e.message); }
+  loadAdminDash();
+}
+async function adDocs(ln){
+  var box=document.getElementById('od-modal-box'); box.innerHTML='<h3>Documents — '+esc(ln)+'</h3><div class="empty-note">Loading…</div>'; document.getElementById('od-modal').classList.add('on');
+  try{ var r=await adFetch('/admin/loans/'+encodeURIComponent(ln)+'/documents'); var docs=await r.json();
+    box.innerHTML='<h3>Documents — '+esc(ln)+'</h3>'+(docs.length?docs.map(function(d){
+      return '<div class="att"><div style="flex:1"><b>'+esc(d.filename)+'</b><div style="font-size:11px;color:var(--gray)">'+esc(d.doc_type||'')+' · '+esc(d.uploaded_by_role||'')+' · '+new Date(d.created_at).toLocaleString()+' · '+Math.round((d.size||0)/1024)+' KB</div></div>'+
+      (d.onedrive_url?'<a class="od-btn" href="'+esc(d.onedrive_url)+'" target="_blank" rel="noopener">OneDrive</a> ':'')+'<button class="od-btn" onclick="adDownload(\''+esc(d.id)+'\',\''+esc(d.filename)+'\')">Download</button></div>';
+    }).join(''):'<div class="empty-note">No documents uploaded for this loan.</div>')+'<div style="text-align:right;margin-top:12px"><button class="od-btn" onclick="document.getElementById(\'od-modal\').classList.remove(\'on\')">Close</button></div>';
+  }catch(e){ box.innerHTML='<div class="empty-note">'+esc(e.message)+'</div>'; }
+}
+async function adDownload(id, name){
+  try{ var r=await adFetch('/admin/documents/'+encodeURIComponent(id)+'/download'); var b=await r.blob(); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ alert(e.message); }
+}
+function renderSettings(){
+  var s=AD.data.settings, P=s.programs;
+  var rows=Object.keys(P).map(function(p){ var v=P[p]; return '<tr data-p="'+esc(p)+'"><td><b>'+esc(p)+'</b></td>'+
+    '<td><input data-k="b0" value="'+v.borrower[0]+'"> – <input data-k="b1" value="'+v.borrower[1]+'"></td><td><input data-k="tb" value="'+v.typical_borrower+'"></td>'+
+    '<td><input data-k="y0" value="'+v.ysp[0]+'"> – <input data-k="y1" value="'+v.ysp[1]+'"></td><td><input data-k="ty" value="'+v.typical_ysp+'"></td></tr>'; }).join('');
+  var sp=Object.keys(s.stage_probability).map(function(st){ return '<tr><td>'+esc(st)+'</td><td><input data-sp="'+esc(st)+'" value="'+Math.round(s.stage_probability[st]*100)+'"> %</td></tr>'; }).join('');
+  document.getElementById('od-set').innerHTML='<div class="od-card od-set"><h3>Compensation assumptions (% of loan amount)</h3><div class="od-table-wrap" style="border:none"><table class="odt" style="min-width:640px"><tr><th>Program</th><th>Borrower-paid range</th><th>Typical</th><th>Lender YSP range</th><th>Typical YSP</th></tr>'+rows+'</table></div>'+
+    '<div style="margin-top:10px;font-size:12px">Max total %: <input id="od-cap" value="'+s.max_total_pct+'"> &nbsp; Stale after <input id="od-stale" value="'+s.stale_days+'"> days &nbsp; Rate-lock warning <input id="od-lockw" value="'+s.lock_warn_days+'"> days</div>'+
+    '<div class="od-note">YSP should be 0 for Conventional, FHA, VA and Construction (borrower-paid only). Compliance note for you and your attorney: QM points-and-fees limits (generally 3%) and VA origination limits may be lower than the 5% cap.</div></div>'+
+    '<div class="od-card od-set"><h3>Odds a file funds, by stage</h3><table class="odt" style="min-width:0">'+sp+'</table></div><button class="od-btn pri" onclick="saveAdSettings()">Save settings</button> <span id="od-set-msg" style="font-size:12px;margin-left:8px"></span>';
+}
+async function saveAdSettings(){
+  var s=JSON.parse(JSON.stringify(AD.data.settings)); var f=function(x){ var n=parseFloat(x); return isNaN(n)?0:n; };
+  document.querySelectorAll('#od-set tr[data-p]').forEach(function(tr){ var p=s.programs[tr.dataset.p], g=function(k){return f(tr.querySelector('[data-k="'+k+'"]').value);};
+    p.borrower=[g('b0'),g('b1')]; p.typical_borrower=g('tb'); p.ysp=[g('y0'),g('y1')]; p.typical_ysp=g('ty'); });
+  document.querySelectorAll('#od-set [data-sp]').forEach(function(i){ s.stage_probability[i.dataset.sp]=f(i.value)/100; });
+  s.max_total_pct=f(document.getElementById('od-cap').value); s.stale_days=f(document.getElementById('od-stale').value); s.lock_warn_days=f(document.getElementById('od-lockw').value);
+  try{ var r=await adFetch('/admin/settings/comp',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)}); document.getElementById('od-set-msg').textContent=r.ok?'✓ Saved':'Could not save'; loadAdminDash(); }catch(e){ document.getElementById('od-set-msg').textContent=e.message; }
+}
+function openInvite(ln){
+  document.getElementById('adash').classList.remove('active');
+  document.getElementById('admin-picker-wrap').style.display='block';
+  var loans=window.__ADMIN_LOANS||[]; var i=-1; loans.forEach(function(l,j){ if(l.loan_number===ln) i=j; });
+  if(i>=0) prefillInvite(i); else { document.getElementById('invite-panel').classList.add('active'); }
+  window.scrollTo(0,0);
+}
+
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function money(n){ return n==null ? '—' : '$' + Number(n).toLocaleString(undefined,{maximumFractionDigits:0}); }
+function pct(n){ return n==null ? '—' : Number(n).toFixed(3) + '%'; }
+function fmtDate(iso){ if(!iso) return '—'; var d = new Date(iso); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+
+function renderDashboard(loan){
+  document.getElementById('auth-wrap').style.display = 'none';
+  document.getElementById('shell').classList.add('active');
+  document.getElementById('signout-btn').style.display = 'inline-block';
+
+  var firstName = (loan.borrower_name || '').split(' ')[0];
+  document.getElementById('greet-name').textContent = firstName ? (', ' + firstName) : '';
+  document.getElementById('chip-num').textContent = loan.loan_number || '';
+  document.getElementById('chip-addr').textContent = loan.property_address || '';
+
+  // Journey / stage road
+  var holdSlot = document.getElementById('hold-banner-slot');
+  holdSlot.innerHTML = '';
+  var stage = loan.stage || 'Application';
+  var stageIdx = STAGES.indexOf(stage);
+  if(stageIdx === -1){
+    // On Hold / Withdrawn — show a banner, keep the road at its last known position (treat as index 0 visually)
+    holdSlot.innerHTML = '<div class="hold-banner">⏸ This loan is currently <b>' + esc(stage) + '</b>. Contact your loan officer for details.</div>';
+  }
+  document.getElementById('stage-name').textContent = stage;
+  document.getElementById('stage-eta').textContent = loan.est_closing_date || 'TBD';
+
+  var effectiveIdx = stageIdx === -1 ? 0 : stageIdx;
+  var fillPct = (effectiveIdx / (STAGES.length - 1)) * 100;
+  document.getElementById('road-fill').style.width = fillPct + '%';
+  document.getElementById('road-steps').innerHTML = STAGES.map(function(s, i){
+    var cls = i < effectiveIdx ? 'done' : (i === effectiveIdx ? 'current' : '');
+    return '<div class="road-step ' + cls + '"><div class="dot"></div><div class="lbl">' + esc(s) + '</div></div>';
+  }).join('');
+
+  // Metrics
+  var rateLockDays = null;
+  if(loan.rate_lock_expires){
+    var diff = Math.ceil((new Date(loan.rate_lock_expires) - new Date()) / 86400000);
+    rateLockDays = diff;
+  }
+  var metrics = [
+    {k:'Loan amount', v: money(loan.loan_amount), s: loan.loan_type || ''},
+    {k:'Your rate', v: pct(loan.rate), s: loan.apr ? ('APR ' + pct(loan.apr)) : ''},
+    {k:'Rate lock expires', v: rateLockDays==null ? '—' : (rateLockDays > 0 ? rateLockDays + ' days' : 'Expired'), s: loan.rate_lock_expires ? ('Locked through ' + fmtDate(loan.rate_lock_expires)) : 'Not locked yet', warn: rateLockDays!=null && rateLockDays <= 21},
+    loan.date_submitted ? {k:'Date submitted', v: fmtDate(loan.date_submitted), s: ''} : null
+  ].filter(Boolean);
+  var _c = loan.conditions || [];
+  if(!loan.date_submitted && _c.length){
+    var _have = _c.filter(function(c){ return c.done || /^\uD83D\uDCC4/.test(c.detail || ''); }).length;
+    metrics.push({k:'Your checklist', v: _have + ' of ' + _c.length, s: 'items received or cleared'});
+  }
+  document.getElementById('metrics-row').innerHTML = metrics.map(function(m){
+    return '<div class="metric' + (m.warn?' warn':'') + '"><div class="k">' + esc(m.k) + '</div><div class="v">' + esc(m.v) + '</div><div class="s">' + esc(m.s) + '</div></div>';
+  }).join('');
+
+  // Conditions — three groups: needed from you / on file (with the lender) / cleared
+  var conditions = loan.conditions || [];
+  var ONFILE = /^\uD83D\uDCC4\s*We already have this on file \(received ([^)]*)\)[^.]*\.\s*No need to send it again[^.]*\.\s*/;
+  var needed = [], onfile = [], cleared = [];
+  conditions.forEach(function(c){
+    var m = (c.detail || '').match(ONFILE);
+    if(c.done) cleared.push(c);
+    else if(m) onfile.push({title:c.title, when:m[1], detail:(c.detail||'').replace(ONFILE,'')});
+    else needed.push(c);
+  });
+  var tag = document.getElementById('cond-open-tag');
+  tag.textContent = needed.length ? (needed.length + ' needed from you') : 'Nothing needed from you';
+  tag.className = 'tag' + (needed.length ? '' : ' ok');
+  tag.style.display = conditions.length ? 'inline-flex' : 'none';
+  function item(cls, title, extra, detail){
+    return '<div class="cond-item ' + cls + '"><div class="cond-box"></div><div class="cond-txt"><div class="t">' + esc(title) + (extra||'') + '</div>' + (detail?('<div class="d">' + esc(detail) + '</div>'):'') + '</div></div>';
+  }
+  var html = '';
+  if(needed.length){ html += '<div class="cond-group-h">Needed from you (' + needed.length + ')</div>' + needed.map(function(c){ return item('', c.title, '', c.detail); }).join(''); }
+  if(onfile.length){ html += '<div class="cond-group-h">On file \u2014 with the lender for review (' + onfile.length + ')</div>' + onfile.map(function(c){ return item('onfile', c.title, '<span class="onfile-tag">On file</span>', 'Received ' + c.when + ' \u2014 no need to send it again unless your processor asks.'); }).join(''); }
+  if(cleared.length){ html += '<div class="cond-group-h">Cleared (' + cleared.length + ')</div>' + cleared.map(function(c){ return item('done', c.title, '', ''); }).join(''); }
+  document.getElementById('cond-list').innerHTML = conditions.length ? html : '<div class="empty-note">No conditions on file yet \u2014 your loan officer will add these as they come up.</div>';
+
+  // Activity
+  var activity = (loan.activity || []).slice().sort(function(a,b){ return new Date(b.created_at) - new Date(a.created_at); });
+  document.getElementById('activity-list').innerHTML = activity.length ? activity.map(function(a){
+    return '<div class="tl-item"><div class="tl-dot"></div><div class="tl-txt">' + esc(a.text) + '</div><div class="tl-date">' + fmtDate(a.created_at) + '</div></div>';
+  }).join('') : '<div class="empty-note">No updates yet.</div>';
+
+  // Officer — Revive's sole licensed loan officer (shown on every loan)
+  document.getElementById('officer-body').innerHTML =
+    '<div class="officer"><div class="av">JT</div><div><div class="name">Jay Turner</div><div class="role">Loan Officer \u00b7 NMLS #1369080</div></div></div>' +
+    '<div class="contact-row">' +
+      '<a class="cbtn" href="tel:8889015105">Call</a>' +
+      '<a class="cbtn" href="mailto:jturner@myrevivecapital.com">Email</a>' +
+    '</div>';
+
+  // Details
+  document.getElementById('details-list').innerHTML = [
+    ['Loan #', loan.loan_number], ['Program', loan.loan_type],
+    ['LTV', loan.ltv], ['Property', loan.property_address]
+  ].map(function(pair){
+    return '<div class="dl-item"><div class="k">' + esc(pair[0]) + '</div><div class="v">' + esc(pair[1] || '—') + '</div></div>';
+  }).join('');
+
+  // Documents panel — shown only in the borrower's own session (upload uses the borrower token)
+  var dp = document.getElementById('docs-panel');
+  if(dp){
+    var isBorrower = !!localStorage.getItem('revive_portal_token') && !localStorage.getItem('revive_admin_token');
+    if(isBorrower){ dp.style.display=''; loadDocs(); } else { dp.style.display='none'; }
+  }
+}
+
+async function loadDashboard(){
+  var token = localStorage.getItem('revive_portal_token');
+  if(!token) return;
+  try{
+    var res = await fetch(API_BASE + '/me/loan', { headers: { 'Authorization': 'Bearer ' + token } });
+    if(res.status === 401){ portalLogout(); return; }
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.detail || 'Could not load your loan.');
+    renderDashboard(data);
+  }catch(e){
+    document.getElementById('auth-wrap').style.display = 'block';
+    document.getElementById('shell').classList.remove('active');
+    setMsg('login-msg', e.message, 'error');
+  }
+}
+
+/* ===== BORROWER DOCUMENT UPLOAD (general docs, independent of conditions) ===== */
+var DOC_MAX_BYTES = 20 * 1024 * 1024;
+function docMsg(text, type){ var el=document.getElementById('doc-msg'); if(!el) return; el.textContent=text; el.className='doc-msg '+(type||''); }
+async function loadDocs(){
+  var token = localStorage.getItem('revive_portal_token'); if(!token) return;
+  var wrap = document.getElementById('docs-list'); if(!wrap) return;
+  try{
+    var res = await fetch(API_BASE + '/me/documents', { headers:{ 'Authorization':'Bearer '+token } });
+    if(res.status===401){ portalLogout(); return; }
+    var docs = await res.json();
+    if(!Array.isArray(docs)) docs = [];
+    var tag = document.getElementById('docs-count-tag');
+    if(docs.length){ tag.style.display='inline-flex'; tag.textContent = docs.length + (docs.length===1?' file':' files'); }
+    else { tag.style.display='none'; }
+    wrap.innerHTML = docs.length ? docs.slice().reverse().map(function(d){
+      var who = d.uploaded_by_role==='borrower' ? 'You' : (d.uploaded_by_name || d.uploaded_by_role || '');
+      var meta = [d.doc_type, who, fmtDate(d.created_at)].filter(Boolean).join(' • ');
+      return '<div class="doc-item"><div class="doc-ic">📄</div><div class="doc-info"><div class="doc-name">' + esc(d.filename) + '</div><div class="doc-meta">' + esc(meta) + '</div></div>' + (d.status ? ('<span class="doc-status">' + esc(d.status) + '</span>') : '') + '</div>';
+    }).join('') : '<div class="empty-note">No documents uploaded yet.</div>';
+  }catch(e){ wrap.innerHTML = '<div class="empty-note">Could not load your documents right now.</div>'; }
+}
+async function uploadDoc(){
+  var token = localStorage.getItem('revive_portal_token');
+  if(!token){ docMsg('Please log in again.', 'warn'); return; }
+  var fileInput = document.getElementById('doc-file');
+  var file = fileInput.files && fileInput.files[0];
+  var docType = document.getElementById('doc-type').value;
+  if(!file){ docMsg('Choose a file to upload.', 'warn'); return; }
+  if(file.size > DOC_MAX_BYTES){ docMsg('That file is over 20 MB — please upload a smaller file.', 'warn'); return; }
+  var btn = document.getElementById('doc-up-btn'); btn.disabled = true;
+  docMsg('Uploading ' + file.name + '…', '');
+  try{
+    var fd = new FormData();
+    fd.append('file', file);
+    if(docType) fd.append('doc_type', docType);
+    var res = await fetch(API_BASE + '/me/documents', { method:'POST', headers:{ 'Authorization':'Bearer '+token }, body: fd });
+    if(res.status===401){ portalLogout(); return; }
+    var data = await res.json().catch(function(){ return {}; });
+    if(!res.ok) throw new Error(data.detail || 'Upload failed — please try again.');
+    docMsg('✓ Uploaded ' + (data.filename || file.name), 'ok');
+    fileInput.value = ''; document.getElementById('doc-type').value = '';
+    loadDocs();
+  }catch(e){ docMsg(e.message, 'warn'); }
+  finally{ btn.disabled = false; }
+}
+
+/* ===== BORROWER INVITE (admin-initiated, human-sent — no auto-send) ===== */
+var INVITE_SUBJECT = 'Track your Revive Capital loan online';
+function inviteLink(loannum){ return location.origin + '/?invite=' + encodeURIComponent(loannum); }
+function inviteBody(name, loannum){
+  var hi = name ? ('Hi ' + name + ',') : 'Hi,';
+  return hi + '\n\n' +
+    'You can now track your loan with Revive Capital in real time — current stage, your rate, outstanding conditions, and updates from your loan officer, all in one place.\n\n' +
+    'Set up your access here:\n' + inviteLink(loannum) + '\n\n' +
+    'When the page opens, enter the email address this message was sent to and tap "Email me a sign-in code". There is no password to remember, and you will see every loan you have with us.\n\n' +
+    'Questions? Just reply to this email.\n\n' +
+    '— Revive Capital';
+}
+function toggleInvitePanel(){
+  var p = document.getElementById('invite-panel');
+  p.classList.toggle('active');
+  if(p.classList.contains('active')) document.getElementById('inv-loannum').focus();
+}
+function prefillInvite(idx){
+  var loans = window.__ADMIN_LOANS || [];
+  var l = loans[idx]; if(!l) return;
+  document.getElementById('inv-loannum').value = l.loan_number || '';
+  document.getElementById('inv-name').value = (l.borrower_name || '').split(' ')[0] || '';
+  document.getElementById('inv-email').value = l.borrower_email || '';
+  document.getElementById('invite-panel').classList.add('active');
+  document.getElementById('inv-preview').style.display = 'none';
+  inviteMsg('', '');
+  document.getElementById('invite-panel').scrollIntoView({behavior:'smooth', block:'start'});
+  document.getElementById('inv-email').focus();
+}
+function inviteMsg(text, type){
+  var el = document.getElementById('inv-msg');
+  el.textContent = text; el.className = 'invite-msg ' + (type||'');
+}
+function buildInvite(){
+  var loannum = document.getElementById('inv-loannum').value.trim();
+  var email = document.getElementById('inv-email').value.trim();
+  var name = document.getElementById('inv-name').value.trim();
+  var prev = document.getElementById('inv-preview');
+  if(!loannum){ prev.style.display='none'; inviteMsg('Enter the loan number.', 'warn'); return; }
+  if(!email || email.indexOf('@') < 1){ prev.style.display='none'; inviteMsg('Enter a valid borrower email.', 'warn'); return; }
+  var body = inviteBody(name, loannum);
+  document.getElementById('inv-body').value = body;
+  document.getElementById('inv-linkbox').textContent = inviteLink(loannum);
+  document.getElementById('inv-mailto').href = 'mailto:' + encodeURIComponent(email) +
+    '?subject=' + encodeURIComponent(INVITE_SUBJECT) + '&body=' + encodeURIComponent(body);
+  prev.style.display = 'block';
+  inviteMsg('Ready — review it, then "Open in email app" to send it yourself, or copy it.', 'ok');
+}
+function copyInvite(){
+  var body = document.getElementById('inv-body').value;
+  navigator.clipboard.writeText(body).then(function(){ inviteMsg('Message copied to clipboard.', 'ok'); },
+    function(){ inviteMsg('Copy failed — select the text and copy manually.', 'warn'); });
+}
+function copyInviteLink(){
+  var link = document.getElementById('inv-linkbox').textContent;
+  navigator.clipboard.writeText(link).then(function(){ inviteMsg('Link copied to clipboard.', 'ok'); },
+    function(){ inviteMsg('Copy failed — select the link and copy manually.', 'warn'); });
+}
+/* Borrower deep-link: /?invite=<loannum> opens the register tab prefilled */
+function applyInviteParam(){
+  var m = location.search.match(/[?&]invite=([^&]+)/);
+  if(!m) return false;
+  var loannum = decodeURIComponent(m[1].replace(/\+/g,' ')).trim();
+  showAuthForm('register');
+  var f = document.getElementById('reg-loannum'); if(f) f.value = loannum;
+  document.getElementById('auth-wrap').style.display = 'block';
+  document.getElementById('shell').classList.remove('active');
+  return true;
+}
+
+
+/* ===== CLIENT PORTAL 2.0 — code sign-in, every loan, upload per checklist item ===== */
+var P2 = { data:null, sel:null, pendingCond:null };
+function p2Msg(t, type){ setMsg('code-msg', t, type); }
+async function p2SendCode(again){
+  var em = (document.getElementById('code-email').value || '').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ p2Msg('Enter the email your loan officer has on file.', 'error'); return; }
+  var b = document.getElementById('code-send-btn'); b.disabled = true; p2Msg('', '');
+  try{
+    var r = await fetch(API_BASE + '/auth/code/start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: em}) });
+    var d = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error(d.detail || 'Something went wrong. Please try again.');
+    document.getElementById('code-step1').style.display = 'none';
+    document.getElementById('code-step2').style.display = '';
+    document.getElementById('code-sent-to').innerHTML = 'If <b>' + esc(em) + '</b> is on one of your loans, a code is on its way. Check your inbox (and spam folder).';
+    if(again) p2Msg('New code sent.', 'ok');
+    setTimeout(function(){ var c = document.getElementById('code-code'); if(c) c.focus(); }, 50);
+  }catch(e){ p2Msg(e.message, 'error'); }
+  finally{ b.disabled = false; }
+}
+function p2CodeBack(){
+  document.getElementById('code-step2').style.display = 'none';
+  document.getElementById('code-step1').style.display = '';
+  document.getElementById('code-code').value = ''; p2Msg('', '');
+}
+async function p2VerifyCode(){
+  var em = (document.getElementById('code-email').value || '').trim();
+  var code = (document.getElementById('code-code').value || '').replace(/\D/g, '');
+  if(code.length !== 6){ p2Msg('Enter the 6-digit code from the email.', 'error'); return; }
+  var b = document.getElementById('code-verify-btn'); b.disabled = true; p2Msg('', '');
+  try{
+    var r = await fetch(API_BASE + '/auth/code/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: em, code: code}) });
+    var d = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error(d.detail || "That code didn't work.");
+    localStorage.setItem('revive_portal_token', d.access_token);
+    localStorage.removeItem('revive_admin_token');
+    await loadDashboard();
+  }catch(e){ p2Msg(e.message, 'error'); }
+  finally{ b.disabled = false; }
+}
+
+async function loadDashboard(){
+  var token = localStorage.getItem('revive_portal_token');
+  if(!token){ showAuthForm('code'); return; }
+  try{
+    var r = await fetch(API_BASE + '/me/portal', { headers:{ 'Authorization':'Bearer ' + token } });
+    if(r.status === 401){ portalLogout(); return; }
+    var d = await r.json();
+    if(!r.ok) throw new Error(d.detail || 'Could not load your loans.');
+    P2.data = d;
+    if(!d.loans || !d.loans.length){
+      portalLogout();
+      showAuthForm('code');
+      p2Msg("We couldn't find an open or funded loan for this email. Call us at 949-735-0829.", 'error');
+      return;
+    }
+    var keep = P2.sel && d.loans.some(function(l){ return l.loan_number === P2.sel; });
+    if(!keep){ P2.sel = d.loans[0].loan_number; }
+    p2Render();
+  }catch(e){
+    document.getElementById('auth-wrap').style.display = 'block';
+    document.getElementById('shell').classList.remove('active');
+    showAuthForm('code');
+    p2Msg(e.message, 'error');
+  }
+}
+function p2Loan(){ var d = P2.data || {loans:[]}; return d.loans.filter(function(l){ return l.loan_number === P2.sel; })[0] || d.loans[0]; }
+function p2Select(n){ P2.sel = n; p2Render(); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){} }
+
+function p2Render(){
+  var d = P2.data, L = p2Loan(); if(!L) return;
+  // reuse the existing screen for stage road, metrics, officer, details, activity
+  renderDashboard({
+    borrower_name: d.name, loan_number: L.loan_number, property_address: L.property_address,
+    loan_type: L.loan_type, loan_amount: L.loan_amount, rate: L.rate, stage: L.stage,
+    est_closing_date: L.est_closing_date, date_submitted: null, rate_lock_expires: null, ltv: null,
+    conditions: [], activity: (L.activity || []).map(function(a){ return {text:a.text, created_at:a.at}; })
+  });
+  document.querySelector('#shell .greeting p').textContent = L.funded ? 'This loan has funded. Thank you for choosing Revive Capital.' : "Here's where your loan stands right now.";
+  // loan switcher (only when there is more than one)
+  var box = document.getElementById('p2-loans');
+  if(d.loans.length > 1){
+    var act = d.loans.filter(function(l){ return !l.funded; }), past = d.loans.filter(function(l){ return l.funded; });
+    function card(l){
+      var meta = [l.loan_type, l.loan_amount ? money(l.loan_amount) : ''].filter(Boolean).join(' · ');
+      return '<button class="p2-loan' + (l.loan_number === L.loan_number ? ' on' : '') + '" onclick="p2Select(\'' + esc(l.loan_number) + '\')">' +
+        '<div class="a">' + esc(l.property_address || l.loan_number) + '</div><div class="m">' + esc(meta || l.loan_number) + '</div>' +
+        '<span class="st' + (l.funded ? ' f' : '') + '">' + esc(l.funded ? 'Funded' : (l.stage || 'In progress')) + (l.funded || !l.remaining ? '' : ' · ' + l.remaining + ' needed') + '</span></button>';
+    }
+    box.innerHTML = (act.length ? '<span class="p2-sec">In progress</span>' + act.map(card).join('') : '') +
+                    (past.length ? '<span class="p2-sec">Past loans</span>' + past.map(card).join('') : '');
+    box.style.display = 'flex';
+  } else { box.style.display = 'none'; box.innerHTML = ''; }
+  // promotions
+  var pb = document.getElementById('p2-promos'), pr = d.promotions || [];
+  pb.innerHTML = pr.map(function(p){
+    var ok = p.cta_url && /^(https:\/\/|tel:|mailto:)/.test(p.cta_url);
+    return '<div class="p2-promo"><div class="t">' + esc(p.title) + '</div>' + (p.body ? '<div class="b">' + esc(p.body) + '</div>' : '') +
+      (ok ? '<a href="' + esc(p.cta_url) + '" target="_blank" rel="noopener">' + esc(p.cta_label || 'Learn more') + '</a>' : '') + '</div>';
+  }).join('');
+  pb.style.display = pr.length ? 'grid' : 'none';
+  p2Conds(L);
+  var dp = document.getElementById('docs-panel'); if(dp){ dp.style.display = ''; loadDocs(); }
+}
+
+function p2Conds(L){
+  var cs = L.conditions || [];
+  var need = cs.filter(function(c){ return c.status === 'needed'; }),
+      rec  = cs.filter(function(c){ return c.status === 'received'; }),
+      clr  = cs.filter(function(c){ return c.status === 'cleared'; });
+  var tag = document.getElementById('cond-open-tag');
+  tag.textContent = need.length ? (need.length + ' needed from you') : (rec.length ? 'Being reviewed' : 'Nothing needed from you');
+  tag.className = 'tag' + (need.length ? '' : ' ok');
+  tag.style.display = cs.length ? 'inline-flex' : 'none';
+  document.querySelector('#cond-list').previousElementSibling.querySelector('h3').textContent = L.funded ? 'Conditions' : 'Your checklist';
+  function row(c, cls, extra, detail, btn){
+    return '<div class="cond-item ' + cls + '"><div class="cond-box"></div><div class="cond-txt"><div class="t">' + esc(c.title) + (extra || '') + '</div>' +
+      (detail ? '<div class="d">' + esc(detail) + '</div>' : '') + '</div>' + (btn || '') + '</div>';
+  }
+  var canUp = !L.funded && !!localStorage.getItem('revive_portal_token') && !localStorage.getItem('revive_admin_token');
+  function upBtn(c, label){ return canUp ? '<button class="p2-up" onclick="p2PickFor(\'' + esc(c.id) + '\')">' + label + '</button>' : ''; }
+  var h = '';
+  if(cs.length){
+    var pctDone = Math.round(100 * clr.length / cs.length);
+    h += '<div class="p2-ptxt"><b>' + clr.length + ' of ' + cs.length + '</b> cleared' + (rec.length ? ' · ' + rec.length + ' being reviewed' : '') + '</div><div class="p2-progress"><i style="width:' + pctDone + '%"></i></div>';
+  }
+  if(need.length) h += '<div class="cond-group-h">Needed from you (' + need.length + ')</div>' + need.map(function(c){ return row(c, '', '', c.detail, upBtn(c, 'Upload')); }).join('');
+  if(rec.length)  h += '<div class="cond-group-h">Received — your processor is reviewing (' + rec.length + ')</div>' + rec.map(function(c){ return row(c, 'received', '<span class="p2-rtag">Received</span>', 'Received ' + fmtDate(c.received_at) + '. We\'ll check it off once it\'s approved.', upBtn(c, 'Send another')); }).join('');
+  if(clr.length)  h += '<div class="cond-group-h">Cleared (' + clr.length + ')</div>' + clr.map(function(c){ return row(c, 'done', '', '', ''); }).join('');
+  document.getElementById('cond-list').innerHTML = cs.length ? h : '<div class="empty-note">No conditions yet. Your loan officer will add them here as they come up.</div>';
+}
+
+function p2PickFor(cid){
+  P2.pendingCond = cid;
+  var f = document.getElementById('p2-cond-file');
+  if(!f){
+    f = document.createElement('input'); f.type = 'file'; f.id = 'p2-cond-file'; f.style.display = 'none';
+    f.accept = '.pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.xls,.xlsx';
+    f.addEventListener('change', function(){ var file = f.files && f.files[0]; f.value = ''; if(file) p2Upload(file, P2.pendingCond, null); });
+    document.body.appendChild(f);
+  }
+  f.click();
+}
+
+var DOC_MAX_BYTES = 15 * 1024 * 1024;
+async function p2Upload(file, condId, docType){
+  var token = localStorage.getItem('revive_portal_token'), L = p2Loan();
+  if(!token || !L){ portalLogout(); return false; }
+  if(file.size > DOC_MAX_BYTES){ docMsg('That file is over 15 MB. Please upload a smaller file.', 'warn'); alertCond('That file is over 15 MB.'); return false; }
+  docMsg('Uploading ' + file.name + '…', '');
+  try{
+    var fd = new FormData(); fd.append('file', file);
+    if(condId) fd.append('condition_id', condId);
+    if(docType) fd.append('doc_type', docType);
+    var r = await fetch(API_BASE + '/me/loans/' + encodeURIComponent(L.loan_number) + '/documents', { method:'POST', headers:{ 'Authorization':'Bearer ' + token }, body: fd });
+    if(r.status === 401){ portalLogout(); return false; }
+    var d = await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error(d.detail || 'Upload failed. Please try again.');
+    docMsg('✓ Uploaded ' + file.name + (condId ? '. Marked as received.' : ''), 'ok');
+    await loadDashboard();
+    return true;
+  }catch(e){ docMsg(e.message, 'warn'); alertCond(e.message); return false; }
+}
+function alertCond(t){ var el = document.getElementById('cond-list'); if(!el) return; var n = document.createElement('div'); n.className = 'doc-msg warn'; n.textContent = t; el.insertBefore(n, el.firstChild); setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); }, 6000); }
+
+async function loadDocs(){
+  var token = localStorage.getItem('revive_portal_token'), wrap = document.getElementById('docs-list'), L = p2Loan();
+  if(!token || !wrap || !L) return;
+  try{
+    var r = await fetch(API_BASE + '/me/loans/' + encodeURIComponent(L.loan_number) + '/documents', { headers:{ 'Authorization':'Bearer ' + token } });
+    if(r.status === 401){ portalLogout(); return; }
+    var docs = await r.json(); if(!Array.isArray(docs)) docs = [];
+    var tag = document.getElementById('docs-count-tag');
+    if(docs.length){ tag.style.display = 'inline-flex'; tag.textContent = docs.length + (docs.length === 1 ? ' file' : ' files'); } else { tag.style.display = 'none'; }
+    wrap.innerHTML = docs.length ? docs.map(function(x){
+      var meta = [x.doc_type, 'You', fmtDate(x.created_at)].filter(Boolean).join(' • ');
+      return '<div class="doc-item"><div class="doc-ic">📄</div><div class="doc-info"><div class="doc-name">' + esc(x.filename) + '</div><div class="doc-meta">' + esc(meta) + '</div></div></div>';
+    }).join('') : '<div class="empty-note">No documents uploaded yet.</div>';
+  }catch(e){ wrap.innerHTML = '<div class="empty-note">Could not load your documents right now.</div>'; }
+}
+async function uploadDoc(){
+  var fi = document.getElementById('doc-file'), file = fi.files && fi.files[0], dt = document.getElementById('doc-type').value;
+  if(!file){ docMsg('Choose a file to upload.', 'warn'); return; }
+  var b = document.getElementById('doc-up-btn'); b.disabled = true;
+  try{ if(await p2Upload(file, null, dt)){ fi.value = ''; document.getElementById('doc-type').value = ''; } }
+  finally{ b.disabled = false; }
+}
+
+function applyInviteParam(){
+  var e = location.search.match(/[?&]e=([^&]+)/), inv = location.search.match(/[?&]invite=([^&]+)/);
+  if(!e && !inv) return false;
+  document.getElementById('auth-wrap').style.display = 'block';
+  document.getElementById('shell').classList.remove('active');
+  showAuthForm('code');
+  if(e){ var f = document.getElementById('code-email'); if(f) f.value = decodeURIComponent(e[1].replace(/\+/g, ' ')).trim(); }
+  setTimeout(function(){ var f = document.getElementById('code-email'); if(f && !f.value) f.focus(); }, 50);
+  return true;
+}
+
+// On load, resume whichever session has a stored token, else handle an invite link, else show login
+if(localStorage.getItem('revive_admin_token')){
+  loadAdminLoanList();
+} else if(localStorage.getItem('revive_portal_token')){
+  loadDashboard();
+} else if(applyInviteParam()){
+  /* invited borrower — prefilled registration is shown */
+} else {
+  showAuthForm('code');
+}
+</script>
+</body>
+</html>

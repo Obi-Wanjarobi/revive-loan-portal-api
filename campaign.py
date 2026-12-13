@@ -162,11 +162,11 @@ def render(r):
 
 
 # ---------------- sending (Microsoft Graph, app-only) ----------------
-def send_one(to_email, subject, body_html):
-    sender = urllib.parse.quote(os.environ.get("CAMPAIGN_FROM", "jturner@myrevivecapital.com"))
+def send_one(to_email, subject, body_html, sender=None, save=True):
+    sender = urllib.parse.quote(sender or os.environ.get("CAMPAIGN_FROM", "jturner@myrevivecapital.com"))
     payload = {"message": {"subject": subject, "body": {"contentType": "HTML", "content": body_html},
                            "toRecipients": [{"emailAddress": {"address": to_email}}]},
-               "saveToSentItems": True}
+               "saveToSentItems": bool(save)}
     req = urllib.request.Request(f"https://graph.microsoft.com/v1.0/users/{sender}/sendMail",
                                  data=json.dumps(payload).encode(), method="POST",
                                  headers={"Authorization": "Bearer " + approval_sync._graph_token(),
