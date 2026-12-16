@@ -210,6 +210,29 @@ def upsert_loan(payload: schemas.LoanUpsert, db: Session = Depends(get_db)):
     return loan
 
 
+@app.post("/internal/loans/{loan_number}/renumber", dependencies=[Depends(auth.verify_internal_key)])
+def renumber_loan(loan_number: str, payload: dict, db: Session = Depends(get_db)):
+    """Pulse gives a file its RC number (Boss 2026-12-15: every loan carries an RC number). The SAME portal loan keeps its
+    borrower account, documents, conditions and invite record - only the number changes. Never emails anyone."""
+    new = str((payload or {}).get("new_number") or "").strip()
+    import re as _re
+    if not _re.match(r"^RC-\d{4,8}$", new):
+        raise HTTPException(status_code=400, detail="new_number must look like RC-100123.")
+    loan = db.query(models.Loan).filter(models.Loan.loan_number == loan_number).first()
+    if not loan:
+        raise HTTPException(status_code=404, detail="Unknown loan number.")
+    if new == loan_number:
+        return {"status": "unchanged", "loan_number": new}
+    if db.query(models.Loan).filter(models.Loan.loan_number == new).first():
+        raise HTTPException(status_code=409, detail="That RC number is already on another loan.")
+    loan.loan_number = new
+    for model in (models.PortalInvite, models.CampaignSend):
+        for row in db.query(model).filter(model.loan_number == loan_number).all():
+            row.loan_number = new
+    db.commit()
+    return {"status": "renumbered", "from": loan_number, "loan_number": new}
+
+
 @app.get("/internal/loans/{loan_number}/invite", dependencies=[Depends(auth.verify_internal_key)])
 def invite_status(loan_number: str, db: Session = Depends(get_db)):
     return invite.status(db, loan_number)
