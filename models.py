@@ -191,6 +191,19 @@ class CampaignSend(Base):
     sent_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class PortalInvite(Base):
+    """One row per loan whose borrower was (or could not be) emailed the client-portal invite."""
+    __tablename__ = "portal_invites"
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    loan_number = Column(String, unique=True, index=True, nullable=False)
+    email = Column(String, nullable=True)
+    status = Column(String, nullable=False, default="queued")   # queued | sent | failed
+    detail = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class DocumentExport(Base):
     """One row per portal document copied into OneDrive (so each file is exported exactly once)."""
     __tablename__ = "document_exports"

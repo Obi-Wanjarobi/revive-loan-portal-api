@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
 import models, schemas, auth, approval_sync, campaign, portal_docs, admin_dashboard
+import invite  # automatic client-portal invite when Pulse starts an application
 import broker_portal  # Pulse Broker Portal: registers its tables before create_all
 from database import engine, get_db, Base
 
@@ -190,6 +191,7 @@ def admin_get_loan(loan_number: str, db: Session = Depends(get_db)):
 @app.post("/internal/loans/upsert", response_model=schemas.LoanOut, dependencies=[Depends(auth.verify_internal_key)])
 def upsert_loan(payload: schemas.LoanUpsert, db: Session = Depends(get_db)):
     loan = db.query(models.Loan).filter(models.Loan.loan_number == payload.loan_number).first()
+    is_new = loan is None
     if not loan:
         loan = models.Loan(loan_number=payload.loan_number)
         db.add(loan)
@@ -199,7 +201,27 @@ def upsert_loan(payload: schemas.LoanUpsert, db: Session = Depends(get_db)):
 
     db.commit()
     db.refresh(loan)
+    if is_new:   # Pulse just started this application -> the borrower gets their portal invite, once (invite.py)
+        try:
+            invite.on_new_loan(db, loan)
+        except Exception:
+            pass   # an invite problem must never fail the loan push
+        db.refresh(loan)
     return loan
+
+
+@app.get("/internal/loans/{loan_number}/invite", dependencies=[Depends(auth.verify_internal_key)])
+def invite_status(loan_number: str, db: Session = Depends(get_db)):
+    return invite.status(db, loan_number)
+
+
+@app.post("/internal/loans/{loan_number}/invite", dependencies=[Depends(auth.verify_internal_key)])
+def invite_resend(loan_number: str, db: Session = Depends(get_db)):
+    """Staff ask for the invite to go out (again). Same safety rules; a borrower who already has an account is not emailed."""
+    loan = db.query(models.Loan).filter(models.Loan.loan_number == loan_number).first()
+    if not loan:
+        raise HTTPException(status_code=404, detail="Unknown loan number.")
+    return invite.invite(db, loan, force=True)
 
 
 @app.post("/internal/loans/{loan_number}/conditions", dependencies=[Depends(auth.verify_internal_key)])
