@@ -4,7 +4,7 @@ Automatic client-portal invite (Boss 2026-12-15).
 When Pulse CRM starts an application it pushes the loan here (/internal/loans/upsert). The FIRST time a loan
 number arrives, the borrower is emailed their portal invite - no separate step for anyone.
 
-Rules (one invite per loan, ever, unless staff ask for a resend):
+Rules (one invite per loan, and one per borrower email across loans, unless staff ask for a resend):
   - only when the loan row is NEW in this push (a re-sync of existing loans never emails anyone);
   - only active stages (Application / Processing ...) - never Funded, Withdrawn or On Hold;
   - LN-xxxx test loans, names containing "test", invalid and internal (@myrevivecapital / @myreviveholdings) addresses are skipped;
@@ -25,6 +25,14 @@ SUBJECT = "Your Revive Capital client portal is ready"
 ACTIVE = {"", "application", "processing", "underwriting", "conditions", "clear to close"}
 _EMAIL_OK = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.I)
 _INTERNAL = re.compile(r"@(myrevivecapital|myreviveholdings)\.com$", re.I)
+
+# Approved Revive signature (Jay, 2026-12-15): logo left, details right, upload link, notice. Keep in step with
+# "Revive Capital Email Signature STANDARD 2026-12-15.html".
+SIGNATURE = """<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr>
+<td valign="top" style="padding:4px 20px 0 0;border-right:2px solid #14213d;"><a href="https://www.myrevivecapital.com"><img src="https://mypulsecrm.com/media/revive-capital-logo.png" width="150" alt="Revive Capital" style="display:block;border:0;width:150px;height:auto;"></a></td>
+<td valign="top" style="padding:0 0 0 20px;font-family:Aptos,Calibri,Arial,sans-serif;font-size:14px;line-height:21px;color:#222222;"><b style="font-size:16px;color:#14213d;">Jay Turner</b><br>Credit Manager<br><a href="https://www.myrevivecapital.com" style="color:#1b2a4a;">www.myrevivecapital.com</a><br><a href="https://revivecapclientportal.com" style="color:#14213d;font-weight:bold;">Upload documents securely</a><br><a href="mailto:JTurner@myrevivecapital.com" style="color:#1b2a4a;">JTurner@myrevivecapital.com</a><br>O: 888.901.5091 x 101 &nbsp;&middot;&nbsp; D: 949.735.0829 &nbsp;&middot;&nbsp; F: 949.502.2179</td>
+</tr></table>"""
+NOTICE = "NOTICE: The information contained in this e-mail message and any attachments to this message is intended for the exclusive use of the individual or entity to which it is addressed and may contain information that is privileged, confidential, and exempt from disclosure under applicable law. If you are not the intended recipient, or the employee responsible for delivering the message to the intended recipient, you are hereby notified that any distribution, forwarding, or copying of this communication is strictly prohibited. If you have received this communication in error, please notify the sender immediately."
 
 
 def enabled():
@@ -67,10 +75,10 @@ def body_html(loan):
 </ol>
 <p>Anything you upload there goes straight to your loan file. We will never ask for your password.</p>
 <p>Questions? Call us at 949-735-0829 or reply to this email.</p>
-<p>&mdash; Jay Turner, Revive Capital</p>
+{SIGNATURE}
 </td></tr>
 <tr><td style="padding:14px 28px 22px;{font}font-size:11px;line-height:1.5;color:#8A94A6;">Revive Capital LLC &middot; 400 Spectrum Center Dr, Suite 1900, Irvine, CA 92618 &middot; Equal Housing Opportunity.
-This message is about your loan application. This is not a commitment to lend.</td></tr>
+This message is about your loan application. This is not a commitment to lend.<br><br>{NOTICE}</td></tr>
 </table></td></tr></table></body></html>"""
 
 
@@ -105,6 +113,18 @@ def invite(db, loan, force=False, sender=None, background=True):
     if row and row.status in ("sent", "queued") and not force:
         return {"status": "already", "reason": f"invite {row.status}"}
     email = loan.borrower_email.strip().lower()
+    if not force:   # one invite per BORROWER: a second file for the same email never emails them again (Boss 2026-12-15)
+        other = (db.query(models.PortalInvite)
+                 .filter(models.PortalInvite.email == email, models.PortalInvite.loan_number != loan.loan_number,
+                         models.PortalInvite.status.in_(("sent", "queued"))).first())
+        if other:
+            why = f"borrower already invited (loan {other.loan_number})"
+            if not row:
+                row = models.PortalInvite(loan_number=loan.loan_number)
+                db.add(row)
+            row.email, row.status, row.detail = email, "skipped", why
+            db.commit()
+            return {"status": "skipped", "reason": why}
     if not row:
         row = models.PortalInvite(loan_number=loan.loan_number)
         db.add(row)
